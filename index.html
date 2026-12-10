@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>Behind the Spotlight</title>
 <style>html,body{margin:0;min-height:100%;background:#101010;color:#f5f2f5;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{display:grid;place-items:center}.loading{color:#d8d1dc;text-align:center;padding:24px}.loading small{display:block;color:#999;margin-top:8px}a{color:#d8bddf}</style>
 </head>
-<body><div class="loading">Restoring your original interactive story…<small>Loading the existing character routes and choices.</small></div>
+<body><div class="loading">Loading your story…<small>Restoring character routes and private messages.</small></div>
 <script>
 (async()=>{
  const source='https://raw.githubusercontent.com/3dlin1026-droid/behind-the-spotlight/b44a50ba1d1768387a333523a404f70458803909/index.html';
@@ -12,9 +12,14 @@
   const response=await fetch(source,{cache:'no-store'});
   if(!response.ok) throw new Error('Original story source could not be loaded.');
   let html=await response.text();
+  // Initialize the route's story before opening Instagram, then leave the app on its DM screen.
+  html=html.replace(
+   "function openApp(app){s.app=app;if(app==='instagram'&&!s.chat.length)startRoute(s.route);else{save();render()}}",
+   "function openApp(app){if(app==='instagram'&&!s.chat.length){startRoute(s.route);s.app='instagram';save();render();return}s.app=app;save();render()}"
+  );
   const darkTheme=`\n:root{--ink:#f2eff3!important;--muted:#aaa3ae!important;--line:#39343d!important;--paper:#151418!important;--pink:#b7a0c1!important;--rose:#c59ab0!important;--plum:#49384d!important;color-scheme:dark}body{background:#101010!important;color:#f2eff3!important}.stage{background:#101010!important}.phone{background:#151418!important;border-color:#39343d!important;box-shadow:0 24px 80px #0009!important}.status,.head,.chat,.post,.tabs,.trend{background:#151418!important;color:#f2eff3!important}.head{border-color:#39343d!important}.back,.secondary,.choice,.character,.notification{background:#201e23!important;color:#f2eff3!important;border-color:#39343d!important}.primary{background:#594660!important;color:#fff!important}.note,.sub,.time,.day,.quiet{color:#aaa3ae!important}.bubble{background:#28252c!important;color:#f2eff3!important}.line.me .bubble{background:#51445a!important;color:#fff!important}.profile,.bodycopy,.home{background:#151418!important;color:#f2eff3!important}.hero,.postmedia,.art{filter:brightness(.72) saturate(.72)}input{background:#211f24!important;color:#fff!important;border-color:#4b424e!important}.statement{background:#211f24!important;color:#eee!important;border-color:#69546e!important}.app{color:#f2eff3!important}.tile{background:#29252c!important}\n`;
   html=html.replace('</style>',darkTheme+'</style>');
   document.open();document.write(html);document.close();
- }catch(error){document.body.innerHTML='<div class="loading">Could not load the original story. Please refresh in a moment.<small>'+String(error.message||error)+'</small><a href="https://github.com/3dlin1026-droid/behind-the-spotlight/tree/b44a50ba1d1768387a333523a404f70458803909">Open the preserved original version</a></div>';}
+ }catch(error){document.body.innerHTML='<div class="loading">Could not load the story. Please refresh in a moment.<small>'+String(error.message||error)+'</small><a href="https://github.com/3dlin1026-droid/behind-the-spotlight/tree/b44a50ba1d1768387a333523a404f70458803909">Open the original version</a></div>';}
 })();
 </script></body></html>
