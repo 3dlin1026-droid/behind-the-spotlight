@@ -6,32 +6,31 @@
 <meta name="theme-color" content="#101010">
 <title>Behind the Spotlight</title>
 <style>
-html,body{margin:0;min-height:100%;background:#101010;color:#f5f2f5;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{display:grid;place-items:center}.message{max-width:34rem;padding:1.5rem;text-align:center;line-height:1.6}.message small{display:block;color:#aaa;margin-top:.5rem}
+html,body{width:100%;height:100%;margin:0;background:#101010;color:#f5f2f5;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+#status{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;line-height:1.6}
+#status small{display:block;color:#aaa;margin-top:8px}
+#story{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#101010}
 </style>
 </head>
 <body>
-<div class="message" id="status">Loading your story…<small>Please wait while the story opens.</small></div>
+<div id="status">Loading your story…<small>Please wait while the story opens.</small></div>
+<iframe id="story" title="Behind the Spotlight interactive story"></iframe>
 <script>
 (async function(){
   var status=document.getElementById('status');
+  var frame=document.getElementById('story');
   try {
     var response=await fetch('https://raw.githubusercontent.com/3dlin1026-droid/behind-the-spotlight/b44a50ba1d1768387a333523a404f70458803909/index.html',{cache:'no-store'});
     if(!response.ok) throw new Error('Story source returned HTTP '+response.status);
     var originalHtml=await response.text();
-    document.open();
-    document.write(originalHtml);
-    document.close();
+    try { localStorage.removeItem('bts_story_v3'); } catch (_) {}
+    frame.onload=function(){status.style.display='none';frame.style.display='block';};
+    frame.srcdoc=originalHtml;
   } catch(error) {
     status.textContent='The story could not load. Check your connection and refresh.';
     var detail=document.createElement('small');
     detail.textContent=error && error.message ? error.message : 'Network error';
     status.appendChild(detail);
-    var link=document.createElement('a');
-    link.href='https://github.com/3dlin1026-droid/behind-the-spotlight/blob/b44a50ba1d1768387a333523a404f70458803909/index.html';
-    link.textContent=' View the original story source';
-    link.style.color='#d8bddf';
-    status.appendChild(link);
   }
 })();
 </script>
